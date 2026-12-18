@@ -31,6 +31,8 @@ import type { ResultEntry, ResultFlag, TestResult, LabTest } from "@/types/resul
 import { format } from "date-fns";
 import { ar } from "date-fns/locale";
 import { cn } from "@/lib/utils";
+import { useLabContext } from "@/contexts/LabContext";
+import { canEditLabData } from "@/types/roles";
 
 interface ResultsHistoryViewerProps {
   clientUuid: string;
@@ -39,6 +41,7 @@ interface ResultsHistoryViewerProps {
 export function ResultsHistoryViewer({ clientUuid }: ResultsHistoryViewerProps) {
   const { tests } = useLabTests();
   const { selectedTests, deleteResultEntry, getSortedEntries, loading } = useClientResults(clientUuid);
+  const canEdit = canEditLabData(useLabContext().userRole);
   const [deletingEntry, setDeletingEntry] = useState<string | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [entryToDelete, setEntryToDelete] = useState<ResultEntry | null>(null);
@@ -54,6 +57,7 @@ export function ResultsHistoryViewer({ clientUuid }: ResultsHistoryViewerProps) 
   };
 
   const handleDeleteConfirm = async () => {
+    if (!canEdit) return;
     if (!entryToDelete) return;
 
     setDeletingEntry(entryToDelete.entry_id);
@@ -246,6 +250,7 @@ export function ResultsHistoryViewer({ clientUuid }: ResultsHistoryViewerProps) 
                           {format(new Date(entry.recorded_at), "p", { locale: ar })}
                         </p>
                       </div>
+                      {canEdit && (
                       <Button
                         variant="ghost"
                         size="icon"
@@ -260,6 +265,7 @@ export function ResultsHistoryViewer({ clientUuid }: ResultsHistoryViewerProps) 
                           <Trash2 className="h-4 w-4" />
                         )}
                       </Button>
+                      )}
                     </div>
                   </CardHeader>
                   

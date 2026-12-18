@@ -11,7 +11,7 @@ Read by `/code-review` (Standards axis). Keep each rule checkable against a diff
 ## This repo
 
 - Database changes (tables, RLS, RPCs, triggers) ship as `migrations/YYYY-MM-DD_<slug>.sql`. Each file opens with a comment that says why, runs inside `BEGIN; … COMMIT;`, can be re-run safely (`IF [NOT] EXISTS`, `CREATE OR REPLACE`), and has a matching `migrations/rollback/<same-name>_down.sql`.
-- Every lab-data table has RLS scoped by `lab_id IN (SELECT get_my_lab_ids())`, with `check_is_manager()` for manager access. There are no `USING (true)` write policies: policies are OR'd, so one blanket policy opens every lab's rows (see `2026-09-06_rls_hardening.sql`).
+- Every lab-data table has RLS scoped by `lab_id IN (SELECT get_my_lab_ids())`, with `check_is_manager()` for manager access. Writes (INSERT/UPDATE/DELETE) on lab data use `can_write_lab(lab_id)`, which excludes `lab_viewer`; a `SECURITY DEFINER` RPC that writes lab data calls it first and is not granted to `anon`. The UI hides write actions with `canEditLabData(userRole)` from `src/types/roles.ts`. There are no `USING (true)` write policies: policies are OR'd, so one blanket policy opens every lab's rows (see `2026-09-06_rls_hardening.sql`).
 - Supabase queries on lab data also filter `.eq("lab_id", labId)`. RLS is the backstop, not the filter.
 - Browser code uses the anon client from `src/lib/supabase.ts`. `SUPABASE_SERVICE_ROLE_KEY` appears only in `src/app/api/**/route.ts`.
 - A route handler that creates a service-role client first checks the caller with `createServerSupabaseClient().auth.getUser()` and an active `lab_users` role, and returns 401/403 otherwise (see `src/app/api/lab/test-categories/route.ts`).

@@ -60,6 +60,8 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useClinics } from "@/hooks/use-clinics";
 import { PickerContainerProvider } from "@/components/ui/picker-container";
+import { useLabContext } from "@/contexts/LabContext";
+import { canEditLabData } from "@/types/roles";
 
 /** Sentinel for "no manual status" — Radix Select rejects an empty value. */
 const NO_FLAG = "__none__";
@@ -108,6 +110,8 @@ export function TestResultsModal({
   clientClinicIds,
 }: TestResultsModalProps) {
   const { toast } = useToast();
+  // Viewers see the results history but cannot add or edit entries.
+  const readOnly = !canEditLabData(useLabContext().userRole);
   const { clinicNames } = useClinics();
   const { tests, loading: testsLoading } = useLabTests();
   const { categories: labTestCategories } = useLabTestCategories();
@@ -163,20 +167,20 @@ export function TestResultsModal({
       setTestValues({});
       setOverallNotes("");
       setEditingEntryId(null);
-      setViewMode(initialViewMode === "add" ? "add" : "history");
+      setViewMode(initialViewMode === "add" && !readOnly ? "add" : "history");
     }
-  }, [clientUuid, initialViewMode, isOpen]);
+  }, [clientUuid, initialViewMode, isOpen, readOnly]);
 
   // Once results load for the current client, choose the natural view for auto mode.
   useEffect(() => {
-    if (!isOpen || initialViewMode !== "auto" || editingEntryId || resultsLoading) return;
+    if (!isOpen || readOnly || initialViewMode !== "auto" || editingEntryId || resultsLoading) return;
 
     if (results.entries && results.entries.length > 0) {
       setViewMode("history");
     } else {
       setViewMode("add");
     }
-  }, [editingEntryId, initialViewMode, isOpen, results.entries, resultsLoading]);
+  }, [editingEntryId, initialViewMode, isOpen, readOnly, results.entries, resultsLoading]);
 
   const handleValueChange = (testCode: string, value: string) => {
     setTestValues((prev) => ({
@@ -225,6 +229,7 @@ export function TestResultsModal({
   };
 
   const handleSubmit = async () => {
+    if (readOnly) return;
     // Validate at least one test has a value
     const filledTests = Object.entries(testValues).filter(([, data]) => data.value && data.value.trim());
 
@@ -558,24 +563,28 @@ export function TestResultsModal({
                                </div>
                             </div>
                             
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-8 gap-1 text-muted-foreground hover:text-primary"
-                              onClick={() => {
-                                 const values: Record<string, TestValueDraft> = {};
-                                 Object.entries(entry.tests).forEach(([testCode, result]) => {
-                                   values[testCode] = draftFromResult(testCode, result);
-                                 });
-                                 setTestValues(values);
-                                 setOverallNotes(entry.notes || "");
-                                 setEditingEntryId(entry.entry_id);
-                                 setViewMode("add");
-                              }}
-                            >
-                              <Pencil className="h-3.5 w-3.5" />
-                              <span className="text-xs">تعديل</span>
-                            </Button>
+                            {!readOnly && (
+
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 gap-1 text-muted-foreground hover:text-primary"
+                                onClick={() => {
+                                   const values: Record<string, TestValueDraft> = {};
+                                   Object.entries(entry.tests).forEach(([testCode, result]) => {
+                                     values[testCode] = draftFromResult(testCode, result);
+                                   });
+                                   setTestValues(values);
+                                   setOverallNotes(entry.notes || "");
+                                   setEditingEntryId(entry.entry_id);
+                                   setViewMode("add");
+                                }}
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                                <span className="text-xs">تعديل</span>
+                              </Button>
+
+                            )}
                          </div>
                          
                          <div className="divide-y">
@@ -811,24 +820,26 @@ export function TestResultsModal({
                             {Object.keys(entry.tests).length} تحليل
                           </div>
                         </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 gap-1 text-muted-foreground hover:text-primary"
-                          onClick={() => {
-                            const values: Record<string, TestValueDraft> = {};
-                            Object.entries(entry.tests).forEach(([testCode, result]) => {
-                              values[testCode] = draftFromResult(testCode, result);
-                            });
-                            setTestValues(values);
-                            setOverallNotes(entry.notes || "");
-                            setEditingEntryId(entry.entry_id);
-                            setViewMode("add");
-                          }}
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                          <span className="text-xs">تعديل</span>
-                        </Button>
+                        {!readOnly && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 gap-1 text-muted-foreground hover:text-primary"
+                            onClick={() => {
+                              const values: Record<string, TestValueDraft> = {};
+                              Object.entries(entry.tests).forEach(([testCode, result]) => {
+                                values[testCode] = draftFromResult(testCode, result);
+                              });
+                              setTestValues(values);
+                              setOverallNotes(entry.notes || "");
+                              setEditingEntryId(entry.entry_id);
+                              setViewMode("add");
+                            }}
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                            <span className="text-xs">تعديل</span>
+                          </Button>
+                        )}
                       </div>
                       <div className="p-3 grid grid-cols-2 gap-2">
                         {Object.entries(entry.tests).map(([code, result]) => {

@@ -93,9 +93,12 @@ import { cn } from "@/lib/utils";
 import { asRules, formatRules } from "@/lib/reference-rules";
 import { useClinics } from "@/hooks/use-clinics";
 import { getFlagLabel, isAbnormalFlag } from "@/lib/test-utils";
+import { canEditLabData } from "@/types/roles";
 
 export default function LabDashboard() {
   const { labId, labSlug, labName, userRole } = useLabContext();
+  // Viewers (lab_viewer) can search, filter, print and share, but not add, edit, import or delete.
+  const canEdit = canEditLabData(userRole);
   const { tests: labTests, loading: labTestsLoading } = useLabTests();
   const { clinics, clinicLabel, clinicNames, clinicIdsByNames, refresh: refreshClinics } = useClinics();
   const [clients, setClients] = useState<Client[]>([]);
@@ -1295,6 +1298,7 @@ export default function LabDashboard() {
     clinic_ids?: string[];
     patient_age?: number;
   }) => {
+    if (!canEdit) return;
     if (!labId) return;
     console.log('💾 handleSave called with:', {
       name: data.patient_name,
@@ -1366,7 +1370,7 @@ export default function LabDashboard() {
   };
 
   const handleBulkDelete = async () => {
-    if (selectedIds.length === 0) return;
+    if (!canEdit || selectedIds.length === 0) return;
 
     setIsBulkDeleting(true);
     try {
@@ -1391,6 +1395,7 @@ export default function LabDashboard() {
   };
 
   const handleDelete = async () => {
+    if (!canEdit) return;
     if (!deleteClient) return;
     setIsDeleting(true);
     try {
@@ -1572,6 +1577,7 @@ export default function LabDashboard() {
   };
   
   const importFromFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!canEdit) return;
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -2119,6 +2125,7 @@ export default function LabDashboard() {
               accept=".csv,.xlsx,.xls"
               className="hidden"
             />
+            {canEdit && (
             <Button
               variant="outline"
               size="sm"
@@ -2133,6 +2140,7 @@ export default function LabDashboard() {
               )}
               <span className="hidden sm:inline">استيراد</span>
             </Button>
+            )}
             <Button
               variant="outline"
               size="sm"
@@ -2147,7 +2155,7 @@ export default function LabDashboard() {
               )}
               <span className="hidden sm:inline">تصدير</span>
             </Button>
-            {selectedIds.length > 0 && (
+            {canEdit && selectedIds.length > 0 && (
               <Button
                 variant="destructive"
                 size="sm"
@@ -2318,21 +2326,25 @@ export default function LabDashboard() {
                                         size="icon"
                                         className="h-8 w-8 text-primary"
                                         onClick={() => openResultsForClient(client)}
-                                        title="إضافة نتائج التحاليل"
+                                        title={canEdit ? "إضافة نتائج التحاليل" : "عرض نتائج التحاليل"}
                                       >
                                         <FlaskConical className="h-4 w-4" />
                                       </Button>
                                     ) : null;
                                   })()}
-                                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => {
-                                      setEditingClient(client);
-                                      setShowAddModal(true);
-                                  }}>
-                                      <Pencil className="h-4 w-4" />
-                                  </Button>
-                                  <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteClient(client)}>
-                                      <Trash2 className="h-4 w-4" />
-                                  </Button>
+                                  {canEdit && (
+                                    <>
+                                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => {
+                                          setEditingClient(client);
+                                          setShowAddModal(true);
+                                      }}>
+                                          <Pencil className="h-4 w-4" />
+                                      </Button>
+                                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteClient(client)}>
+                                          <Trash2 className="h-4 w-4" />
+                                      </Button>
+                                    </>
+                                  )}
                               </div>
                           </TableCell>
                       </TableRow>
@@ -2349,6 +2361,7 @@ export default function LabDashboard() {
     </PullToRefresh>
 
     {/* Floating Action Button */}
+    {canEdit && (
     <div className="fixed bottom-6 inset-x-0 flex justify-center z-50">
       <Button
         size="lg"
@@ -2361,6 +2374,7 @@ export default function LabDashboard() {
         <Plus className="h-6 w-6" />
       </Button>
     </div>
+    )}
 
     {/* Modals */}
     <ClientModal

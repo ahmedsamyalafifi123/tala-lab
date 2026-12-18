@@ -126,3 +126,12 @@ export const ROLE_PERMISSIONS: Record<UserRole, RolePermissions> = {
 export function getUserPermissions(role: UserRole): RolePermissions {
   return ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS[UserRole.LAB_VIEWER];
 }
+
+/**
+ * Whether a lab role may add, edit or delete lab data (cases, results,
+ * categories, clinics). Unknown or missing roles are read-only, like viewers.
+ * The database enforces the same rule through can_write_lab().
+ */
+export function canEditLabData(role: string | null | undefined): boolean {
+  return getUserPermissions(role as UserRole).editClient;
+}

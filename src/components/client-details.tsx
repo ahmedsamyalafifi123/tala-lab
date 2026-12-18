@@ -26,6 +26,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { useLabContext } from "@/contexts/LabContext";
+import { canEditLabData } from "@/types/roles";
 
 interface ClientDetailsProps {
   client: Client | null;
@@ -43,6 +45,7 @@ export function ClientDetails({
   onOpenResults,
 }: ClientDetailsProps) {
   const { clinicLabel } = useClinics();
+  const canEdit = canEditLabData(useLabContext().userRole);
   const [showResultsModal, setShowResultsModal] = useState(false);
   const [showExportDialog, setShowExportDialog] = useState(false);
   const [showBarcodeDialog, setShowBarcodeDialog] = useState(false);
@@ -95,6 +98,7 @@ export function ClientDetails({
         </div>
 
         <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-end">
+          {canEdit && (
           <Button
             variant="outline"
             size="sm"
@@ -104,6 +108,7 @@ export function ClientDetails({
             <Pencil className="w-3.5 h-3.5 shrink-0" />
             <span className="whitespace-normal text-center sm:whitespace-nowrap">تعديل البيانات</span>
           </Button>
+          )}
 
           {client.selected_tests && client.selected_tests.length > 0 && (
             <>
@@ -127,7 +132,7 @@ export function ClientDetails({
                 className="h-auto min-h-9 min-w-0 gap-1.5 px-2 py-2 text-[11px] leading-tight sm:h-9 sm:min-w-[132px] sm:gap-2 sm:px-3 sm:text-sm"
               >
                 <FlaskConical className="w-3.5 h-3.5 shrink-0" />
-                <span className="whitespace-normal text-center sm:whitespace-nowrap">تعديل النتائج</span>
+                <span className="whitespace-normal text-center sm:whitespace-nowrap">{canEdit ? "تعديل النتائج" : "عرض النتائج"}</span>
               </Button>
             </>
           )}
