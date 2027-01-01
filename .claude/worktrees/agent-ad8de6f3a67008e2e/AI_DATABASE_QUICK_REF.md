@@ -116,7 +116,7 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 ```bash
 # Session Pooler (in .env.local)
-DATABASE_URL=postgresql://postgres.zibfhrlcwftxewwsmekj:123ewqAa@Supa@aws-1-eu-north-1.pooler.supabase.com:5432/postgres
+DATABASE_URL=postgresql://postgres.zibfhrlcwftxewwsmekj:<DB-PASSWORD>@aws-1-eu-north-1.pooler.supabase.com:5432/postgres
 ```
 
 ---

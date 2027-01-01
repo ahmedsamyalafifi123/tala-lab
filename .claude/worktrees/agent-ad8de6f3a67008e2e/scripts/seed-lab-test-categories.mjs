@@ -7,7 +7,7 @@ const client = new Client({
   port: 5432,
   database: 'postgres',
   user: 'postgres.zibfhrlcwftxewwsmekj',
-  password: '123ewqAa@Supa',
+  password: process.env.SUPABASE_DB_PASSWORD, // never in the file: this repository is public,
   // Supabase's connection pooler presents a self-signed cert in its chain.
   // rejectUnauthorized: false is required here and is the documented Supabase workaround.
   // This script only runs locally against our own Supabase project — not a MITM risk.

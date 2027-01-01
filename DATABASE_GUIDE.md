@@ -350,7 +350,7 @@ ON DELETE CASCADE;
 
 ```bash
 # Session Pooler (Use this!)
-postgresql://postgres.zibfhrlcwftxewwsmekj:123ewqAa@Supa@aws-1-eu-north-1.pooler.supabase.com:5432/postgres
+postgresql://postgres.zibfhrlcwftxewwsmekj:<DB-PASSWORD>@aws-1-eu-north-1.pooler.supabase.com:5432/postgres
 ```
 
 ### Environment Variables
@@ -358,7 +358,7 @@ postgresql://postgres.zibfhrlcwftxewwsmekj:123ewqAa@Supa@aws-1-eu-north-1.pooler
 Located in `.env.local`:
 
 ```bash
-DATABASE_URL=postgresql://postgres.zibfhrlcwftxewwsmekj:123ewqAa@Supa@aws-1-eu-north-1.pooler.supabase.com:5432/postgres
+DATABASE_URL=postgresql://postgres.zibfhrlcwftxewwsmekj:<DB-PASSWORD>@aws-1-eu-north-1.pooler.supabase.com:5432/postgres
 NEXT_PUBLIC_SUPABASE_URL=https://zibfhrlcwftxewwsmekj.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 ```
