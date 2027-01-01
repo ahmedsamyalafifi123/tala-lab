@@ -33,7 +33,7 @@ import {
 import { Plus, Pencil, Trash2, Loader2, ArrowUp, ArrowDown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { groupTestsByCategory } from "@/lib/test-utils";
-import type { TestGroup } from "@/types/results";
+import type { LabTest, TestGroup } from "@/types/results";
 
 export function TestGroupsManagement() {
   const { groups, loading, createGroup, updateGroup, deleteGroup, reorderGroups } = useTestGroups();
@@ -112,7 +112,7 @@ export function TestGroupsManagement() {
     }));
   };
 
-  const handleSelectAllCategory = (categoryTests: any[], selectAll: boolean) => {
+  const handleSelectAllCategory = (categoryTests: LabTest[], selectAll: boolean) => {
     const categoryCodes = categoryTests.map((test) => test.test_code);
     setFormData((prev) => ({
       ...prev,
@@ -136,7 +136,7 @@ export function TestGroupsManagement() {
     setSaving(true);
 
     try {
-      const groupData: any = {
+      const groupData: Omit<TestGroup, "uuid" | "created_at" | "updated_at"> = {
         group_code: formData.group_code.toUpperCase(),
         group_name_ar: formData.group_name_ar,
         group_name_en: formData.group_name_en || formData.group_name_ar,
@@ -168,10 +168,10 @@ export function TestGroupsManagement() {
 
       setIsDialogOpen(false);
       resetForm();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "خطأ",
-        description: error.message,
+        description: (error as Error).message,
         variant: "destructive",
       });
     } finally {

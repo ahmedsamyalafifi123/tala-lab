@@ -27,7 +27,7 @@ interface ClientTrendChartProps {
 
 export function ClientTrendChart({ clientUuid, clientGender, clientAge }: ClientTrendChartProps) {
   const { tests } = useLabTests();
-  const { results, selectedTests, loading } = useClientResults(clientUuid);
+  const { results, loading } = useClientResults(clientUuid);
   const [selectedTestCode, setSelectedTestCode] = useState<string>("");
 
   // Get available tests that have results
@@ -45,6 +45,7 @@ export function ClientTrendChart({ clientUuid, clientGender, clientAge }: Client
   // Auto-select first test if none selected
   useMemo(() => {
     if (!selectedTestCode && availableTests.length > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-render -- guarded default selection that runs only while nothing is selected
       setSelectedTestCode(availableTests[0].test_code);
     }
   }, [availableTests, selectedTestCode]);

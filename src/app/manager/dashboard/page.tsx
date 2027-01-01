@@ -1,20 +1,11 @@
 "use client"
 
 import { useEffect, useState } from 'react'
+import type { ComponentProps } from 'react'
 import { createClient } from '@/lib/supabase'
 import { Lab } from '@/types'
-import Link from 'next/link'
 import { 
-    Card, 
-    CardContent, 
-    CardHeader, 
-    CardTitle, 
-    CardDescription 
-} from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { 
-    Loader2, 
-    Plus, 
+    Loader2,  
 } from "lucide-react"
 import { DashboardStats } from './components/DashboardStats'
 import { OverviewChart } from './components/OverviewChart'
@@ -25,20 +16,16 @@ import { CreateLabDialog } from '@/components/create-lab-dialog'
 export default function ManagerDashboard() {
   const [data, setData] = useState<{
     labs: Lab[]
-    stats: any
-    chartData: any[]
-    labStats: any[]
+    stats: ComponentProps<typeof DashboardStats>
+    chartData: ComponentProps<typeof OverviewChart>["data"]
+    labStats: ComponentProps<typeof LabsList>["labs"]
   }>({
     labs: [],
-    stats: {},
+    stats: {} as ComponentProps<typeof DashboardStats>,
     chartData: [],
     labStats: []
   })
   const [isLoading, setIsLoading] = useState(true)
-
-  useEffect(() => {
-    fetchData()
-  }, [])
 
   const fetchData = async () => {
     const supabase = createClient()
@@ -161,6 +148,11 @@ export default function ManagerDashboard() {
     })
     setIsLoading(false)
   }
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch on mount
+    fetchData()
+  }, [])
 
   if (isLoading) {
     return (

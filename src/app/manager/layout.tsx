@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase"
@@ -10,47 +10,25 @@ import {
   LogOut,
   Menu,
   Settings,
-  Users
+  type LucideIcon
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet"
 import { ThemeToggle } from "@/components/theme-toggle"
 import Image from "next/image"
 
-export default function ManagerLayout({
-  children,
+function SidebarContent({
+  pathname,
+  navItems,
+  setIsMobileOpen,
+  handleLogout,
 }: {
-  children: React.ReactNode
+  pathname: string | null
+  navItems: { title: string; href: string; icon: LucideIcon }[]
+  setIsMobileOpen: (open: boolean) => void
+  handleLogout: () => void
 }) {
-  const pathname = usePathname()
-  const router = useRouter()
-  const [isMobileOpen, setIsMobileOpen] = useState(false)
-
-  const handleLogout = async () => {
-    const supabase = createClient()
-    await supabase.auth.signOut()
-    router.push("/login")
-  }
-
-  const navItems = [
-    {
-      title: "لوحة التحكم",
-      href: "/manager/dashboard",
-      icon: LayoutDashboard,
-    },
-    {
-        title: "المعامل",
-        href: "/manager/labs",
-        icon: FlaskConical
-    },
-    {
-        title: "التحاليل والفحوصات",
-        href: "/manager/tests",
-        icon: Settings
-    }
-  ]
-
-  const SidebarContent = () => (
+  return (
     <div className="flex flex-col h-full bg-card">
       <div className="p-6 flex items-center justify-center border-b">
          <Image
@@ -99,12 +77,46 @@ export default function ManagerLayout({
       </div>
     </div>
   )
+}
+
+export default function ManagerLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  const pathname = usePathname()
+  const router = useRouter()
+  const [isMobileOpen, setIsMobileOpen] = useState(false)
+
+  const handleLogout = async () => {
+    const supabase = createClient()
+    await supabase.auth.signOut()
+    router.push("/login")
+  }
+
+  const navItems = [
+    {
+      title: "لوحة التحكم",
+      href: "/manager/dashboard",
+      icon: LayoutDashboard,
+    },
+    {
+        title: "المعامل",
+        href: "/manager/labs",
+        icon: FlaskConical
+    },
+    {
+        title: "التحاليل والفحوصات",
+        href: "/manager/tests",
+        icon: Settings
+    }
+  ]
 
   return (
     <div className="min-h-screen flex bg-background" dir="rtl">
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex w-64 flex-col border-r fixed inset-y-0 right-0 z-50">
-        <SidebarContent />
+        <SidebarContent pathname={pathname} navItems={navItems} setIsMobileOpen={setIsMobileOpen} handleLogout={handleLogout} />
       </aside>
 
       {/* Main Content */}
@@ -132,7 +144,7 @@ export default function ManagerLayout({
             </SheetTrigger>
             <SheetContent side="left" className="p-0 border-r">
               <SheetTitle className="sr-only">قائمة التنقل</SheetTitle>
-              <SidebarContent />
+              <SidebarContent pathname={pathname} navItems={navItems} setIsMobileOpen={setIsMobileOpen} handleLogout={handleLogout} />
             </SheetContent>
           </Sheet>
         </header>

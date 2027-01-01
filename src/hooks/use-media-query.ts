@@ -10,6 +10,7 @@ export function useMediaQuery(query: string) {
 
     const result = matchMedia(query)
     result.addEventListener("change", onChange)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- matchMedia exists only in the browser; reading it during render would break hydration
     setValue(result.matches)
 
     return () => result.removeEventListener("change", onChange)

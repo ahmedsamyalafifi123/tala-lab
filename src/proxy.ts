@@ -18,7 +18,7 @@ export async function proxy(req: NextRequest) {
           return req.cookies.getAll();
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) =>
+          cookiesToSet.forEach(({ name, value }) =>
             req.cookies.set(name, value),
           );
           response = NextResponse.next({
@@ -85,10 +85,8 @@ export async function proxy(req: NextRequest) {
         const redirectResponse = NextResponse.redirect(new URL("/manager/dashboard", req.url));
         return redirectResponse;
       }
-      // @ts-ignore
-      if (labUser.labs?.slug) {
-        // @ts-ignore
-        const redirectResponse = NextResponse.redirect(new URL(`/${labUser.labs.slug}`, req.url));
+      if ((labUser.labs as unknown as { slug?: string } | null)?.slug) {
+        const redirectResponse = NextResponse.redirect(new URL(`/${(labUser.labs as unknown as { slug: string }).slug}`, req.url));
         return redirectResponse;
       }
     }

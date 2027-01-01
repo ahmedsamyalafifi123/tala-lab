@@ -2,7 +2,7 @@
 // LAB TEST UTILITY FUNCTIONS
 // ============================================================================
 
-import type { ResultFlag, LabTest, GroupedTests } from '@/types/results';
+import type { ResultFlag, LabTest, GroupedTests, TestGroup } from '@/types/results';
 
 /**
  * Everything the UI needs to render a flag, in one table.
@@ -191,7 +191,7 @@ export function isTestInGroup(testCode: string, groupTestCodes: string[]): boole
  */
 export function getTestsFromGroups(
   selectedGroups: string[],
-  allGroups: any[]
+  allGroups: Pick<TestGroup, "group_code" | "test_codes">[]
 ): Set<string> {
   const testCodes = new Set<string>();
 

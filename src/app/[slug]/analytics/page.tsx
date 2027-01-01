@@ -6,9 +6,8 @@ import { createClient } from "@/lib/supabase";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLabTests } from "@/hooks/use-lab-tests";
-import { Loader2, TrendingUp, Users, FileText, Download } from "lucide-react";
+import { Loader2, TrendingUp, Users, FileText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import type { Client } from "@/types";
 
 export default function AnalyticsPage() {
@@ -16,7 +15,7 @@ export default function AnalyticsPage() {
   const slug = params.slug as string;
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
-  const [labId, setLabId] = useState<string | null>(null);
+  const [, setLabId] = useState<string | null>(null);
   const { tests } = useLabTests();
 
   useEffect(() => {
@@ -66,12 +65,12 @@ export default function AnalyticsPage() {
       }
 
       if (client.results?.entries) {
-        client.results.entries.forEach((entry: any) => {
+        client.results.entries.forEach((entry) => {
           const testCount = Object.keys(entry.tests).length;
           totalResultsEntered += testCount;
           totalResults += testCount;
 
-          Object.values(entry.tests).forEach((result: any) => {
+          Object.values(entry.tests).forEach((result) => {
             if (result.flag && result.flag !== "normal") {
               abnormalResults++;
             }

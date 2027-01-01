@@ -12,7 +12,6 @@ import {
     Loader2, 
     ArrowRight, 
     Save, 
-    Trash2, 
     ExternalLink,
     AlertTriangle,
     CheckCircle2
@@ -52,20 +51,6 @@ export default function LabDetailPage() {
       status: 'active'
   })
 
-  useEffect(() => {
-    fetchLabDetails()
-  }, [params.id])
-
-  useEffect(() => {
-      if (lab) {
-          setFormData({
-              name: lab.name,
-              slug: lab.slug,
-              status: lab.status
-          })
-      }
-  }, [lab])
-
   const fetchLabDetails = async () => {
     const supabase = createClient()
 
@@ -79,6 +64,23 @@ export default function LabDetailPage() {
     setLab(labData)
     setIsLoading(false)
   }
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch on id change
+    fetchLabDetails()
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetchLabDetails is recreated every render; refetch only on id change
+  }, [params.id])
+
+  useEffect(() => {
+      if (lab) {
+          // eslint-disable-next-line react-hooks/set-state-in-effect -- copies the fetched lab into the editable form
+          setFormData({
+              name: lab.name,
+              slug: lab.slug,
+              status: lab.status
+          })
+      }
+  }, [lab])
 
   const handleUpdate = async () => {
     setIsSaving(true)

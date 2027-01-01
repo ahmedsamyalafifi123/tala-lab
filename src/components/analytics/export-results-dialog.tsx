@@ -18,13 +18,13 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, Download, FileSpreadsheet } from "lucide-react";
+import { Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLabTests } from "@/hooks/use-lab-tests";
 import { useClientResults } from "@/hooks/use-client-results";
 import * as XLSX from "xlsx";
+import type { TestResult } from "@/types";
 import { format } from "date-fns";
 import { ar } from "date-fns/locale";
 
@@ -74,9 +74,10 @@ export function ExportResultsDialog({
   const [includeReferenceRanges, setIncludeReferenceRanges] = useState(true);
   const isDesktop = useMediaQuery("(min-width: 768px)");
 
-  const getExportTestCodes = (entryTests?: Record<string, any>) =>
+  const getExportTestCodes = (entryTests?: Record<string, TestResult>) =>
     Array.from(new Set([...selectedTests, ...Object.keys(entryTests || {})]));
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for the Excel button that is commented out in the JSX below
   const handleExportExcel = async () => {
     setExporting(true);
 
@@ -93,7 +94,7 @@ export function ExportResultsDialog({
       }
 
       // Prepare data for Excel
-      const excelData: any[] = [];
+      const excelData: Record<string, unknown>[] = [];
 
       // Add header row
       excelData.push({
@@ -195,10 +196,10 @@ export function ExportResultsDialog({
       });
 
       onClose();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "خطأ",
-        description: error.message || "حدث خطأ أثناء التصدير",
+        description: (error as Error).message || "حدث خطأ أثناء التصدير",
         variant: "destructive",
       });
     } finally {
@@ -461,7 +462,7 @@ export function ExportResultsDialog({
       `;
 
       // Group tests by category
-      const testsByCategory: Record<string, Array<[string, any]>> = {};
+      const testsByCategory: Record<string, Array<[string, TestResult]>> = {};
       getExportTestCodes(entry.tests).forEach((testCode) => {
         const result = entry.tests[testCode];
         const test = tests.find((t) => t.test_code === testCode);

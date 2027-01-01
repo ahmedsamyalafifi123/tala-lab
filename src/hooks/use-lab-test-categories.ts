@@ -28,8 +28,8 @@ export function useLabTestCategories() {
 
       if (fetchError) throw fetchError;
       setCategories(data || []);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError((err as Error).message);
       console.error('Error fetching lab test categories:', err);
     } finally {
       setLoading(false);
@@ -52,9 +52,9 @@ export function useLabTestCategories() {
         [...prev, data].sort(byOrder)
       );
       return { data, error: null };
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error creating category:', err);
-      return { data: null, error: err.message };
+      return { data: null, error: (err as Error).message };
     }
   };
 
@@ -75,9 +75,9 @@ export function useLabTestCategories() {
           .sort(byOrder)
       );
       return { data, error: null };
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error updating category:', err);
-      return { data: null, error: err.message };
+      return { data: null, error: (err as Error).message };
     }
   };
 
@@ -96,9 +96,9 @@ export function useLabTestCategories() {
 
       setCategories((prev) => prev.filter((cat) => cat.uuid !== uuid));
       return { error: null };
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error deleting category:', err);
-      return { error: err.message };
+      return { error: (err as Error).message };
     }
   };
 
@@ -130,15 +130,17 @@ export function useLabTestCategories() {
 
       await Promise.all(promises);
       return { error: null };
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error reordering categories:', err);
       await fetchCategories();
-      return { error: err.message };
+      return { error: (err as Error).message };
     }
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch on mount
     fetchCategories();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch once on mount; fetchCategories is recreated every render
   }, []);
 
   return {

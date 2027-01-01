@@ -164,6 +164,7 @@ export default function LabLoginPage() {
             </form>
 
             <div className="mt-6 text-center">
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- full reload on purpose when leaving a lab login for the main login */}
                 <a href="/login" className="text-sm text-muted-foreground hover:underline">
                     العودة للصفحة الرئيسية
                 </a>

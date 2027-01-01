@@ -159,6 +159,7 @@ export function TestResultsModal({
   // Reset local editing state whenever we switch client or close the modal.
   useEffect(() => {
     if (!isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- resets editing state on client switch or close
       setTestValues({});
       setOverallNotes("");
       setViewMode("history");
@@ -176,6 +177,7 @@ export function TestResultsModal({
     if (!isOpen || readOnly || initialViewMode !== "auto" || editingEntryId || resultsLoading) return;
 
     if (results.entries && results.entries.length > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- picks the initial view once results finish loading; the user can change it afterwards
       setViewMode("history");
     } else {
       setViewMode("add");

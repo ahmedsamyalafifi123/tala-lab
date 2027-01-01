@@ -45,7 +45,6 @@ export async function POST(req: Request) {
       }
     );
 
-    let targetUserId;
     
     // 1. Create User
     const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
@@ -62,7 +61,7 @@ export async function POST(req: Request) {
         throw authError; // "User already registered" or other error
     }
 
-    targetUserId = authData.user.id;
+    const targetUserId = authData.user.id;
 
     // 2. Add to Lab Users
     const { error: dbError } = await supabaseAdmin.from("lab_users").upsert({
@@ -81,8 +80,8 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true, userId: targetUserId });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("API Error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
   }
 }

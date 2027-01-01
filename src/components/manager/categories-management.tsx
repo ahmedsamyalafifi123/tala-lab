@@ -111,8 +111,8 @@ export function CategoriesManagement() {
 
       setIsDialogOpen(false);
       resetForm();
-    } catch (err: any) {
-      toast({ title: "خطأ", description: err.message, variant: "destructive" });
+    } catch (err: unknown) {
+      toast({ title: "خطأ", description: (err as Error).message, variant: "destructive" });
     } finally {
       setSaving(false);
     }

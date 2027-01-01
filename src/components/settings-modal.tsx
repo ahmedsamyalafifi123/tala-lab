@@ -102,7 +102,6 @@ export function SettingsModal({
     
     setIsSaving(true);
     try {
-      const oldName = category.name;
       const newName = editName.trim();
 
       // Update category

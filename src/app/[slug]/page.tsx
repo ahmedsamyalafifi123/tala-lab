@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 import * as XLSX from "xlsx";
 import { createClient } from "@/lib/supabase";
-import { Client, Category } from "@/types";
+import { Client, Category, ResultFlag } from "@/types";
 import { useLabContext } from "@/contexts/LabContext";
 import { useLabTests } from "@/hooks/use-lab-tests";
 import { fuzzyMatchArabic } from "@/lib/arabic-utils";
@@ -100,7 +100,7 @@ export default function LabDashboard() {
   // Viewers (lab_viewer) can search, filter, print and share, but not add, edit, import or delete.
   const canEdit = canEditLabData(userRole);
   const { tests: labTests, loading: labTestsLoading } = useLabTests();
-  const { clinics, clinicLabel, clinicNames, clinicIdsByNames, refresh: refreshClinics } = useClinics();
+  const { clinics, clinicLabel, clinicIdsByNames, refresh: refreshClinics } = useClinics();
   const [clients, setClients] = useState<Client[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
@@ -206,6 +206,7 @@ export default function LabDashboard() {
           dateTo?: string | null;
         };
 
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- restores saved filters from localStorage after mount; a lazy initialiser would break hydration
         setNameFilter(parsed.nameFilter || "");
         setDebouncedNameFilter(parsed.nameFilter || "");
         setCategoryFilter(parsed.categoryFilter || "all");
@@ -251,35 +252,11 @@ export default function LabDashboard() {
     }
   }, [printReversed]);
 
-  useEffect(() => {
-    // Get current user id
-    const getUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      setCurrentUserId(user?.id || null);
-    };
-    getUser();
-
-    if (labId && filtersHydrated) {
-      fetchCategories();
-      fetchClients();
-    }
-  }, [labId, filtersHydrated]); // Refetch if labId changes
-
-  // Fetch clients when date filters change
-  useEffect(() => {
-    if (labId && filtersHydrated) fetchClients();
-  }, [dateFrom, dateTo, labId, filtersHydrated]);
-
-  // Refetch when debounced name filter changes (for global search)
-  useEffect(() => {
-    if (labId && filtersHydrated) fetchClients();
-  }, [debouncedNameFilter, labId, filtersHydrated]);
-
   const fetchClients = async () => {
     if (!labId) return;
     setIsLoading(true);
     try {
-      let allClients: any[] = [];
+      let allClients: Client[] = [];
       let from = 0;
       const batchSize = 1000;
       let hasMore = true;
@@ -317,7 +294,7 @@ export default function LabDashboard() {
         }
       }
 
-      console.log('📊 Fetched clients sample:', allClients.slice(0, 2).map((c: any) => ({
+      console.log('📊 Fetched clients sample:', allClients.slice(0, 2).map((c) => ({
         name: c.patient_name,
         uuid: c.uuid,
         client_group_id: c.client_group_id,
@@ -328,17 +305,17 @@ export default function LabDashboard() {
       })));
 
       // Extra debug: Check if ANY client has selected_tests
-      const clientsWithTests = allClients.filter((c: any) => c.selected_tests && c.selected_tests.length > 0);
+      const clientsWithTests = allClients.filter((c) => c.selected_tests && c.selected_tests.length > 0);
       console.log(`🔍 Found ${clientsWithTests.length} clients with selected_tests out of ${allClients.length} total`);
 
       if (clientsWithTests.length > 0) {
-        console.log('✅ Clients with tests:', clientsWithTests.map((c: any) => ({
+        console.log('✅ Clients with tests:', clientsWithTests.map((c) => ({
           name: c.patient_name,
           tests: c.selected_tests
         })));
       }
 
-      setClients(allClients as Client[]);
+      setClients(allClients);
     } catch (error) {
       console.error("Error fetching clients:", error);
     } finally {
@@ -369,8 +346,39 @@ export default function LabDashboard() {
     }
   };
 
+  useEffect(() => {
+    // Get current user id
+    const getUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      setCurrentUserId(user?.id || null);
+    };
+    getUser();
+
+    if (labId && filtersHydrated) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch when lab or hydration changes
+      fetchCategories();
+      fetchClients();
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetchers are recreated every render; refetch only when lab or hydration changes
+  }, [labId, filtersHydrated]); // Refetch if labId changes
+
+  // Fetch clients when date filters change
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- refetch when date filters change
+    if (labId && filtersHydrated) fetchClients();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetchClients is recreated every render; refetch only when date filters or lab change
+  }, [dateFrom, dateTo, labId, filtersHydrated]);
+
+  // Refetch when debounced name filter changes (for global search)
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- refetch when the debounced name changes
+    if (labId && filtersHydrated) fetchClients();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetchClients is recreated every render; refetch only when the debounced name or lab changes
+  }, [debouncedNameFilter, labId, filtersHydrated]);
+
   // Async filtering to prevent UI freeze
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- shows the spinner before the deferred filtering starts
     setIsFiltering(true);
 
     // Use setTimeout to allow UI to update (show loading spinner) before heavy filtering
@@ -454,16 +462,6 @@ export default function LabDashboard() {
         : filteredClients,
     [filteredClients, selectedIds]
   );
-
-  const clearFilters = () => {
-    setNameFilter("");
-    setCategoryFilter("all");
-    setClinicFilters([]);
-    setTestFilters([]);
-    setTestSearchFilter("");
-    setDateFrom(undefined);
-    setDateTo(undefined);
-  };
 
   const hasFilters = nameFilter || categoryFilter !== "all" || clinicFilters.length > 0 || testFilters.length > 0 || dateFrom || dateTo;
   const useSequentialTestNumbers = testFilters.length > 0;
@@ -867,7 +865,7 @@ export default function LabDashboard() {
   const getBulkResultsHtml = () => {
     type PrintableResult = {
       recorded_at?: string;
-      tests?: Record<string, { value?: string | number; unit?: string; flag?: string; notes?: string }>;
+      tests?: Record<string, { value?: string | number; unit?: string; flag?: ResultFlag; notes?: string }>;
       notes?: string;
     };
 
@@ -884,7 +882,7 @@ export default function LabDashboard() {
         exportEntries.push({ recorded_at: new Date().toISOString(), tests: {}, notes: undefined });
       }
 
-      const getExportTestCodes = (entryTests?: Record<string, any>) =>
+      const getExportTestCodes = (entryTests?: PrintableResult["tests"]) =>
         Array.from(new Set([...(client.selected_tests || []), ...Object.keys(entryTests || {})]));
 
       let patientHtml = `
@@ -918,9 +916,9 @@ export default function LabDashboard() {
       `;
 
       exportEntries.forEach((entry) => {
-        const testsByCategory: Record<string, Array<[string, any]>> = {};
+        const testsByCategory: Record<string, Array<[string, NonNullable<PrintableResult["tests"]>[string] | undefined]>> = {};
         getExportTestCodes(entry.tests).forEach((testCode) => {
-          const result = (entry.tests as Record<string, any> || {})[testCode];
+          const result = (entry.tests as NonNullable<PrintableResult["tests"]> || {})[testCode];
           const test = labTests.find((t) => t.test_code === testCode);
           const category = test?.category || "General";
           if (!testsByCategory[category]) testsByCategory[category] = [];
@@ -993,7 +991,7 @@ export default function LabDashboard() {
         // table rather than as a column, so a long note never squeezes it.
         const testComments = getExportTestCodes(entry.tests)
           .map((testCode) => {
-            const note = (entry.tests as Record<string, any> || {})[testCode]?.notes;
+            const note = (entry.tests as NonNullable<PrintableResult["tests"]> || {})[testCode]?.notes;
             if (!note || !String(note).trim()) return "";
             const test = labTests.find((t) => t.test_code === testCode);
             const testLabel = test?.test_name_en || test?.test_name_ar || testCode;
@@ -1148,13 +1146,13 @@ export default function LabDashboard() {
 
   const openShareSheet = (doc: ShareDoc, file: File, title: string) => {
     if (navigator.canShare?.({ files: [file] })) {
-      navigator.share({ files: [file], title }).catch((error: any) => {
-        if (error?.name === "NotAllowedError" || error?.name === "SecurityError") {
+      navigator.share({ files: [file], title }).catch((error: unknown) => {
+        if ((error as Error | null)?.name === "NotAllowedError" || (error as Error | null)?.name === "SecurityError") {
           // The tap's activation expired while rendering — the file is cached,
           // so the next tap opens the sheet instantly.
           setShareStatus((prev) => ({ ...prev, [doc]: "retry" }));
-        } else if (error?.name !== "AbortError") {
-          alert("تعذر المشاركة: " + (error?.message || "خطأ غير معروف"));
+        } else if ((error as Error | null)?.name !== "AbortError") {
+          alert("تعذر المشاركة: " + ((error as Error | null)?.message || "خطأ غير معروف"));
         }
       });
     } else {
@@ -1185,9 +1183,9 @@ export default function LabDashboard() {
       preparedShareRef.current[doc] = { key, file, title: job.title };
       setShareStatus((prev) => ({ ...prev, [doc]: "idle" }));
       openShareSheet(doc, file, job.title);
-    })().catch((error: any) => {
+    })().catch((error: unknown) => {
       setShareStatus((prev) => ({ ...prev, [doc]: "idle" }));
-      alert("تعذر تحضير المشاركة: " + (error?.message || "خطأ غير معروف"));
+      alert("تعذر تحضير المشاركة: " + ((error as Error | null)?.message || "خطأ غير معروف"));
     });
   };
 
@@ -1310,7 +1308,7 @@ export default function LabDashboard() {
       if (editingClient) {
         // EDIT: Use new update_client_group function
         // This syncs all copies in the client group and handles category changes
-        const { data: result, error } = await supabase.rpc('update_client_group', {
+        const { error } = await supabase.rpc('update_client_group', {
           p_client_group_id: editingClient.client_group_id || editingClient.uuid,
           p_patient_name: data.patient_name,
           p_notes: data.notes || '',
@@ -1332,7 +1330,7 @@ export default function LabDashboard() {
       } else {
         // ADD: Use new insert_client_multi_category function
         // This creates one record per category, all sharing the same client_group_id
-        const { data: result, error } = await supabase.rpc('insert_client_multi_category', {
+        const { error } = await supabase.rpc('insert_client_multi_category', {
           p_lab_id: labId,
           p_patient_name: data.patient_name,
           p_notes: data.notes || '',
@@ -1733,6 +1731,7 @@ export default function LabDashboard() {
   const handleLogout = async () => {
     try {
       await supabase.auth.signOut();
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- logout needs a full reload to drop in-memory lab data
       window.location.href = `/${labSlug}/login`;
     } catch (error) {
       console.error("Logout error:", error);
@@ -2391,7 +2390,7 @@ export default function LabDashboard() {
             <AlertDialogHeader>
                 <AlertDialogTitle>هل أنت متأكد؟</AlertDialogTitle>
                 <AlertDialogDescription>
-                    سيتم حذف حالة "{deleteClient?.patient_name}" نهائياً.
+                    سيتم حذف حالة &quot;{deleteClient?.patient_name}&quot; نهائياً.
                 </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -2634,6 +2633,7 @@ export default function LabDashboard() {
             >
               <div className="print-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px', paddingBottom: '15px', borderBottom: '3px solid #2563eb' }}>
                 <div className="print-header-right" style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- print sheet needs a plain img with the original file */}
                   <img src="/logo.png" alt="Logo" className="print-logo" style={{ width: '70px', height: '70px', borderRadius: '8px', objectFit: 'contain' }} onError={(e) => e.currentTarget.style.display = 'none'} />
                   <div className="print-header-text">
                     <h1 style={{ fontSize: '22px', fontWeight: '700', color: '#1e3a8a', marginBottom: '5px' }}>{getDisplayLabName()}</h1>

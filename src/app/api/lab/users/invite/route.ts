@@ -45,7 +45,6 @@ export async function POST(req: Request) {
       }
     );
 
-    let targetUserId;
     
     // 1. Try to Invite User
     // This will send an invitation email if configured, and create the user in Auth
@@ -77,7 +76,7 @@ export async function POST(req: Request) {
         throw inviteError;
     }
 
-    targetUserId = inviteData.user.id;
+    const targetUserId = inviteData.user.id;
 
     // 2. Add to Lab Users
     // We use upsert to be safe, though insert is fine for new user.
@@ -95,8 +94,8 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true, userId: targetUserId });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("API Error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
   }
 }

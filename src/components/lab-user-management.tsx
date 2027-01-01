@@ -14,7 +14,6 @@ interface LabUser {
   role: string
   status: string
   is_manager?: boolean
-  // @ts-ignore
   auth: {
       users: {
           email: string
@@ -36,10 +35,6 @@ export function LabUserManagement({ labId }: LabUserManagementProps) {
   const [role, setRole] = useState<'lab_admin' | 'lab_staff' | 'lab_viewer'>('lab_staff')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  useEffect(() => {
-    if (labId) fetchData()
-  }, [labId])
-
   const fetchData = async () => {
     if (!labId) return;
     try {
@@ -58,6 +53,12 @@ export function LabUserManagement({ labId }: LabUserManagementProps) {
         setIsLoading(false)
     }
   }
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch on lab change
+    if (labId) fetchData()
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetchData is recreated every render; refetch only on lab change
+  }, [labId])
 
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -100,8 +101,8 @@ export function LabUserManagement({ labId }: LabUserManagementProps) {
               try {
                   await updateUserPassword(data.user_id, password.trim());
                   alert('تم إضافة المستخدم وتحديث كلمة المرور بنجاح');
-              } catch (pwError: any) {
-                  alert('تم ربط المستخدم بالمعمل، لكن تعذر تحديث كلمة المرور: ' + (pwError.message || 'خطأ غير معروف'));
+              } catch (pwError: unknown) {
+                  alert('تم ربط المستخدم بالمعمل، لكن تعذر تحديث كلمة المرور: ' + ((pwError as Error).message || 'خطأ غير معروف'));
               }
           } else {
               alert('تم إضافة المستخدم بنجاح');
@@ -111,9 +112,9 @@ export function LabUserManagement({ labId }: LabUserManagementProps) {
       setEmail('')
       setPassword('')
       fetchData()
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error creating user:', error)
-      alert(error.message || 'حدث خطأ أثناء إضافة المستخدم')
+      alert((error as Error).message || 'حدث خطأ أثناء إضافة المستخدم')
     } finally {
       setIsSubmitting(false)
     }
@@ -203,7 +204,7 @@ export function LabUserManagement({ labId }: LabUserManagementProps) {
                     placeholder="كلمة المرور"
                     dir="ltr"
                 />
-                <Select value={role} onValueChange={(val: any) => setRole(val)}>
+                <Select value={role} onValueChange={(val) => setRole(val as typeof role)}>
                     <SelectTrigger>
                         <SelectValue placeholder="الدور" />
                     </SelectTrigger>
@@ -239,7 +240,6 @@ export function LabUserManagement({ labId }: LabUserManagementProps) {
             {users.map((user) => (
                 <div key={user.uuid} className="flex justify-between items-center p-3 bg-muted/50 rounded-lg border">
                 <div>
-                    {/* @ts-ignore */}
                     <p className="font-medium" dir="ltr">{user.auth?.users?.email || 'Unknown'}</p>
                     <p className="text-sm text-muted-foreground">
                     {user.role === 'lab_admin' ? 'مسؤول معمل' : user.role === 'lab_staff' ? 'موظف' : 'مشاهد'}

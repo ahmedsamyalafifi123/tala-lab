@@ -93,6 +93,7 @@ export function useLabTestCatalog({ mode, labId }: CatalogOptions) {
   }, [isLab, labId, supabase]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch on mount and scope change
     refresh();
   }, [refresh]);
 

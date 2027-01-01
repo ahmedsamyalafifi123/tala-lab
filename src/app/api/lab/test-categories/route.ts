@@ -49,7 +49,7 @@ export async function DELETE(req: Request) {
     if (error) throw error;
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("API Error (DELETE /api/lab/test-categories):", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }

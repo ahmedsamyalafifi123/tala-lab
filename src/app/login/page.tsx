@@ -58,10 +58,8 @@ export default function LoginPage() {
 
       if (labUsers && labUsers.length > 0) {
         // Pick the first one
-        const firstLab = labUsers[0];
-        // @ts-ignore
+        const firstLab = labUsers[0] as unknown as { labs?: { slug?: string } | null };
         if (firstLab.labs && firstLab.labs.slug) {
-            // @ts-ignore
             router.push(`/${firstLab.labs.slug}`);
             return;
         }

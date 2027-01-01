@@ -30,6 +30,7 @@ export function LabProvider({ children, initialLabId, initialLabSlug, initialLab
   useEffect(() => {
     // If props are provided, sync them
     if (initialLabId && initialLabSlug) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs context state from server props
         setLabSlug(initialLabSlug);
         setLabName(initialLabName || initialLabSlug);
         setLabId(initialLabId);
@@ -56,6 +57,7 @@ export function LabProvider({ children, initialLabId, initialLabSlug, initialLab
     if (savedRole && !userRole) {
         setUserRole(savedRole)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only re-sync when the props change, not when local labId or userRole change
   }, [initialLabId, initialLabSlug, initialLabName, initialUserRole])
 
   const setLabContext = (slug: string, id: string, role?: string, name?: string) => {

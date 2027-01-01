@@ -8,15 +8,12 @@ import {
     Card, 
     CardContent, 
     CardHeader, 
-    CardTitle, 
-    CardDescription 
+    CardTitle 
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { 
     Loader2, 
-    Plus, 
     Search, 
     ExternalLink, 
     Settings,
@@ -27,8 +24,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
@@ -42,7 +37,22 @@ export default function LabsPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('all')
 
+  const fetchLabs = async () => {
+    const supabase = createClient()
+    const { data } = await supabase
+      .from('labs')
+      .select('*')
+      .order('created_at', { ascending: false })
+
+    if (data) {
+        setLabs(data)
+        setFilteredLabs(data)
+    }
+    setIsLoading(false)
+  }
+
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch on mount
     fetchLabs()
   }, [])
 
@@ -63,22 +73,9 @@ export default function LabsPage() {
         result = result.filter(lab => lab.status === statusFilter)
     }
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- existing filtered-list state is derived from labs and the filters
     setFilteredLabs(result)
   }, [searchQuery, statusFilter, labs])
-
-  const fetchLabs = async () => {
-    const supabase = createClient()
-    const { data } = await supabase
-      .from('labs')
-      .select('*')
-      .order('created_at', { ascending: false })
-
-    if (data) {
-        setLabs(data)
-        setFilteredLabs(data)
-    }
-    setIsLoading(false)
-  }
 
   // Helper to get status color
   const getStatusColor = (status: string) => {

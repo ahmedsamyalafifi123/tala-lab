@@ -1,8 +1,9 @@
 import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { NextResponse } from "next/server";
-import { existsSync } from "fs";
+import { existsSync, readdirSync } from "fs";
 import { homedir } from "os";
 import { join } from "path";
+import type { Browser } from "puppeteer-core";
 
 /**
  * Renders a full print document (the exact HTML the print buttons open) into
@@ -16,13 +17,12 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 export const memory = "2048";
 
-let browserPromise: Promise<any> | null = null;
+let browserPromise: Promise<Browser> | null = null;
 
 /** Locally installed Chrome for dev (puppeteer cache or system install). */
 function findLocalChrome(): string | null {
   const cacheRoot = join(homedir(), ".cache", "puppeteer", "chrome");
   try {
-    const { readdirSync } = require("fs") as typeof import("fs");
     for (const version of readdirSync(cacheRoot)) {
       for (const platform of readdirSync(join(cacheRoot, version))) {
         const candidates = [
@@ -97,6 +97,7 @@ export async function POST(req: Request) {
     const browser = await getBrowser();
     const page = await browser.newPage();
     try {
+      // @ts-expect-error -- puppeteer types omit networkidle0 for setContent
       await page.setContent(absoluteHtml, { waitUntil: "networkidle0", timeout: 30000 });
       if (waitForReadyFlag) {
         // The detailed sheet paginates itself and raises this flag when done.
@@ -104,7 +105,7 @@ export async function POST(req: Request) {
           .waitForFunction("window.__detailsPrintReady === true", { timeout: 8000 })
           .catch(() => {});
       }
-      await page.evaluate(() => (document as any).fonts?.ready).catch(() => {});
+      await page.evaluate(() => (document as Document).fonts?.ready).catch(() => {});
       await new Promise((resolve) => setTimeout(resolve, 300));
 
       const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
@@ -117,10 +118,10 @@ export async function POST(req: Request) {
     } finally {
       await page.close();
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error rendering print PDF:", error);
     return NextResponse.json(
-      { error: error?.message || "Failed to render PDF" },
+      { error: (error as Error | null)?.message || "Failed to render PDF" },
       { status: 500 }
     );
   }

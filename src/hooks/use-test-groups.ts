@@ -33,8 +33,8 @@ export function useTestGroups() {
       if (fetchError) throw fetchError;
 
       setGroups(data || []);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError((err as Error).message);
       console.error('Error fetching test groups:', err);
     } finally {
       setLoading(false);
@@ -54,9 +54,9 @@ export function useTestGroups() {
 
       setGroups((prev) => [...prev, data].sort(byOrder));
       return { data, error: null };
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error creating group:', err);
-      return { data: null, error: err.message };
+      return { data: null, error: (err as Error).message };
     }
   };
 
@@ -77,9 +77,9 @@ export function useTestGroups() {
           .sort(byOrder)
       );
       return { data, error: null };
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error updating group:', err);
-      return { data: null, error: err.message };
+      return { data: null, error: (err as Error).message };
     }
   };
 
@@ -95,9 +95,9 @@ export function useTestGroups() {
 
       setGroups((prev) => prev.filter((group) => group.uuid !== uuid));
       return { error: null };
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error deleting group:', err);
-      return { error: err.message };
+      return { error: (err as Error).message };
     }
   };
 
@@ -127,15 +127,17 @@ export function useTestGroups() {
 
       await Promise.all(promises);
       return { error: null };
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error reordering groups:', err);
       await fetchGroups();
-      return { error: err.message };
+      return { error: (err as Error).message };
     }
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch on mount
     fetchGroups();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch once on mount; fetchGroups is recreated every render
   }, []);
 
   return {

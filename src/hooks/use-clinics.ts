@@ -118,6 +118,7 @@ export function useClinics() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch on mount and lab change
     fetchClinics();
   }, [fetchClinics]);
 

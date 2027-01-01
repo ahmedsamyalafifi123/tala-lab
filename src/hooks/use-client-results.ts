@@ -35,8 +35,8 @@ export function useClientResults(clientUuid: string) {
 
       setResults(normalizedResults);
       setSelectedTests(data?.selected_tests || []);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError((err as Error).message);
       console.error('Error fetching client results:', err);
     } finally {
       setLoading(false);
@@ -55,9 +55,9 @@ export function useClientResults(clientUuid: string) {
 
       setSelectedTests(testCodes);
       return { error: null };
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error updating selected tests:', err);
-      return { error: err.message };
+      return { error: (err as Error).message };
     }
   };
 
@@ -92,9 +92,9 @@ export function useClientResults(clientUuid: string) {
 
       setResults(updatedResults);
       return { data: newEntry, error: null };
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error adding result entry:', err);
-      return { data: null, error: err.message };
+      return { data: null, error: (err as Error).message };
     }
   };
 
@@ -122,9 +122,9 @@ export function useClientResults(clientUuid: string) {
 
       setResults(updatedResults);
       return { error: null };
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error updating result entry:', err);
-      return { error: err.message };
+      return { error: (err as Error).message };
     }
   };
 
@@ -144,9 +144,9 @@ export function useClientResults(clientUuid: string) {
 
       setResults(updatedResults);
       return { error: null };
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error deleting result entry:', err);
-      return { error: err.message };
+      return { error: (err as Error).message };
     }
   };
 
@@ -194,8 +194,10 @@ export function useClientResults(clientUuid: string) {
 
   useEffect(() => {
     if (clientUuid) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch on mount and client change
       fetchResults();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetchResults is recreated every render; refetch only on client change
   }, [clientUuid]);
 
   return {

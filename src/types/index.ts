@@ -1,4 +1,5 @@
 import { UserRole } from "./roles";
+import type { ClientResults } from "./results";
 
 export interface User {
   id: string;
@@ -17,7 +18,7 @@ export interface Lab {
   logo_url?: string;
   status: "active" | "suspended" | "inactive";
   created_at: string;
-  settings?: Record<string, any>;
+  settings?: Record<string, unknown>;
 }
 
 export interface LabUser {
@@ -42,7 +43,7 @@ export interface Client {
   clinic_ids?: string[]; // Referring clinics; resolve names through useClinics
   daily_id: number;
   daily_date: Date;
-  results: Record<string, any>;
+  results: Partial<ClientResults>;
   selected_tests?: string[]; // Test codes selected during client creation
   categories: string[];
   primary_category?: string; // The primary category used for numbering
@@ -67,7 +68,7 @@ export interface Category {
   lab_id: string;
   name: string;
   name_en?: string;
-  tests: any[];
+  tests: unknown[];
   display_order: number;
   is_active: boolean;
 }

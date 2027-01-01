@@ -35,7 +35,6 @@ import {
   DrawerContent,
   DrawerHeader,
   DrawerTitle,
-  DrawerFooter,
 } from "@/components/ui/drawer";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useLabTests } from "@/hooks/use-lab-tests";
@@ -132,9 +131,6 @@ export function ClientModal({
   const filteredGroupedTests = useMemo((): Record<string, LabTest[]> => {
     if (!trimmedSearch) return groupedTests;
 
-    // Build lookup map once — O(G) instead of O(categories × G)
-    const groupByCode = new Map(groups.map((g) => [g.group_code, g]));
-
     // Hoist group matching outside the per-category loop
     const matchedGroupTestCodes = new Set<string>();
     const matchedGroupPills = groups.filter(
@@ -193,6 +189,7 @@ export function ClientModal({
   }, [isOpen, onClose]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- resets the form only when the modal client or open state changes
     setCategorySearch("");
     setIsCategoryOpen(false);
     if (client) {
@@ -257,6 +254,7 @@ export function ClientModal({
       setTestSearch("");
       setOpenAccordionItems([]);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- groups must not re-run this reset, it would wipe the user edits
   }, [client, isOpen]);
 
   const handleTestToggle = (testCode: string) => {
@@ -300,7 +298,7 @@ export function ClientModal({
     });
   };
 
-  const handleSelectAllCategory = (categoryTests: any[], selectAll: boolean) => {
+  const handleSelectAllCategory = (categoryTests: LabTest[], selectAll: boolean) => {
     const categoryCodes = categoryTests.map((test) => test.test_code);
     setSelectedTests((prev) => {
       const newSet = new Set(prev);
