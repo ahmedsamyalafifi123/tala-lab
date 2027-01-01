@@ -30,7 +30,7 @@ function findLocalChrome(): string | null {
           join(cacheRoot, version, platform, "chrome-linux", "chrome"),
         ];
         for (const candidate of candidates) {
-          if (existsSync(candidate)) return candidate;
+          if (existsSync(/*turbopackIgnore: true*/ candidate)) return candidate;
         }
       }
     }
@@ -43,7 +43,7 @@ function findLocalChrome(): string | null {
     "/usr/bin/chromium",
     "/usr/bin/chromium-browser",
   ]) {
-    if (existsSync(candidate)) return candidate;
+    if (existsSync(/*turbopackIgnore: true*/ candidate)) return candidate;
   }
   return null;
 }

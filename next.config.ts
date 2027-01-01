@@ -1,9 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  turbopack: {
-    root: "..",
-  },
+  poweredByHeader: false,
   // Puppeteer and the serverless Chromium must stay outside the server
   // bundle: they resolve binaries from node_modules at runtime.
   serverExternalPackages: ["puppeteer", "puppeteer-core", "@sparticuz/chromium"],
